@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   getAssignments,
+  getQuestions,
   gradeAnswer,
   gradeAll,
   type Report,
@@ -29,6 +30,7 @@ import { Loader2 } from "lucide-react";
 
 function App() {
   const [samples, setSamples] = useState<Sample[]>([]);
+  const [questions, setQuestions] = useState("");
   const [answer, setAnswer] = useState("");
   const [report, setReport] = useState<Report | null>(null);
   const [allResult, setAllResult] = useState<GradeAll | null>(null);
@@ -40,6 +42,7 @@ function App() {
     getAssignments()
       .then(setSamples)
       .catch(() => setError("Could not load sample answers. Is the backend running?"));
+    getQuestions().then(setQuestions).catch(() => {});
   }, []);
 
   function pickSample(name: string | null) {
@@ -90,10 +93,24 @@ function App() {
             AI Assignment Grader
           </h1>
           <p className="text-muted-foreground">
-            Grades a student answer against the rubric using only the course book
-            as evidence.
+            Grades a student answer to the 5 assignment questions against the
+            rubric, using only the course book as evidence.
           </p>
         </header>
+
+        {/* Assignment questions */}
+        {questions && (
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg">Assignment Questions</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <pre className="whitespace-pre-wrap font-sans text-sm text-muted-foreground">
+                {questions}
+              </pre>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Input card */}
         <Card>

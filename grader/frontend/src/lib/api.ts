@@ -32,6 +32,12 @@ export interface GradeAll {
   reports: { name: string; report: Report }[];
 }
 
+export async function getQuestions(): Promise<string> {
+  const r = await fetch(`${BASE}/questions`);
+  if (!r.ok) throw new Error("Failed to load questions");
+  return (await r.json()).questions as string;
+}
+
 export async function getAssignments(): Promise<Sample[]> {
   const r = await fetch(`${BASE}/assignments`);
   if (!r.ok) throw new Error("Failed to load assignments");

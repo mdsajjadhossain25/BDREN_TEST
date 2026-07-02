@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from llm import get_llm
 from indexer import get_vectorstore
 from rubric_loader import load_rubric
+from assignment_loader import load_questions
 
 log = logging.getLogger("grader")
 
@@ -74,6 +75,11 @@ def _format_evidence(docs) -> str:
     return "\n\n---\n\n".join(blocks) if blocks else "(no evidence retrieved)"
 
 
+def _questions_block() -> str:
+    q = load_questions()
+    return f"ASSIGNMENT QUESTIONS (what the student was asked):\n{q}\n\n" if q else ""
+
+
 def _plan_searches(criteria, answer) -> Dict[str, List[str]]:
     """Ask the LLM to plan what to look up per criterion (agentic step 1)."""
     llm = get_llm().with_structured_output(SearchPlan)
@@ -81,6 +87,7 @@ def _plan_searches(criteria, answer) -> Dict[str, List[str]]:
     prompt = (
         "You are planning how to grade a student answer against a course book.\n"
         f"{ANSWER_GUARD}\n\n"
+        f"{_questions_block()}"
         "For EACH criterion below, produce 1-2 short search queries (keywords/phrases) "
         "to find the relevant book passages needed to judge that criterion.\n\n"
         f"CRITERIA:\n{rubric_txt}\n\n"
@@ -115,8 +122,11 @@ def _grade_criterion(criterion, evidence_text, answer) -> CriterionGrade:
         "needed, say so and do NOT award marks for unsupported content. Reason briefly and "
         "cite the book source for each point.\n\n"
         f"{ANSWER_GUARD}\n\n"
+        f"{_questions_block()}"
         f"CRITERION: {criterion['name']} (max {criterion['max_marks']} marks)\n"
         f"WHAT IT MEASURES: {criterion['description']}\n\n"
+        "For Completeness, judge whether the student answered ALL the assignment "
+        "questions above and covered their key points.\n\n"
         f"BOOK EXCERPTS:\n{evidence_text}\n\n"
         f"<student_answer>\n{answer}\n</student_answer>\n\n"
         f"Give a score from 0 to {criterion['max_marks']}."

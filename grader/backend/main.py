@@ -11,6 +11,7 @@ from pypdf import PdfReader
 from indexer import build_index, index_is_built
 from grader import grade_answer
 from llm import get_llm
+from assignment_loader import load_questions
 
 # ---- Logging -----------------------------------------------------------------
 LOG_PATH = os.path.join(os.path.dirname(__file__), "grader.log")
@@ -63,6 +64,11 @@ def health():
 @app.get("/assignments")
 def assignments():
     return _load_assignments()
+
+
+@app.get("/questions")
+def questions():
+    return {"questions": load_questions()}
 
 
 @app.post("/grade")
